@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quickscan Kantoorinrichting — Fred van der Horst</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink:      #1a1a1a;
+    --ink-soft: #6b6b6b;
+    --paper:    #f2f2f2;
+    --white:    #ffffff;
+    --accent:   #ECB53E;
+    --accent-lt:#fdf3d9;
+    --line:     #d8d8d8;
+    --pill-bg:  #ebebeb;
+    --pill-hover:#dcdcdc;
+    --selected-bg: #ECB53E;
+    --selected-txt: #1a1a1a;
+    --radius:   10px;
+    --max:      660px;
+  }
+
+  html { font-size: 16px; }
+  body {
+    font-family: 'Manrope', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    padding: 0 0 80px;
+  }
+
+  /* HEADER */
+  .site-header {
+    background: var(--ink);
+    border-bottom: none;
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .site-logo {
+    height: 40px;
+    width: auto;
+    flex-shrink: 0;
+  }
+  .header-text { display: flex; flex-direction: column; gap: 2px; }
+  .header-name { font-size: 15px; font-weight: 700; color: #ffffff; letter-spacing: -.01em; }
+  .header-sub { font-size: 12px; font-weight: 400; color: rgba(255,255,255,0.6); }
+
+  /* PROGRESS BAR */
+  .progress-wrap {
+    background: var(--white);
+    border-bottom: 1px solid var(--line);
+    padding: 0 24px;
+    position: sticky; top: 0; z-index: 10;
+  }
+  .progress-inner {
+    max-width: var(--max);
+    margin: 0 auto;
+    padding: 10px 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .progress-bar-track {
+    flex: 1;
+    height: 4px;
+    background: var(--line);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 4px;
+    transition: width .4s ease;
+    width: 0%;
+  }
+  .progress-label { font-size: 12px; color: var(--ink-soft); white-space: nowrap; }
+
+  /* INTRO BLOCK */
+  .intro {
+    max-width: var(--max);
+    margin: 48px auto 0;
+    padding: 0 24px;
+  }
+  .intro-eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
+  .intro h2 {
+    font-family: 'Manrope', sans-serif;
+    font-size: clamp(26px, 5vw, 36px);
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--ink);
+    margin-bottom: 16px;
+  }
+  .intro h2 em { font-style: normal; font-weight: 800; color: var(--accent); }
+  .intro p {
+    font-size: 15px;
+    line-height: 1.65;
+    color: var(--ink-soft);
+    max-width: 520px;
+  }
+  .intro-meta {
+    margin-top: 20px;
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .meta-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--ink-soft);
+    background: var(--pill-bg);
+    padding: 5px 10px;
+    border-radius: 20px;
+  }
+  .meta-pill svg { flex-shrink: 0; }
+  .start-btn {
+    margin-top: 32px;
+    display: inline-block;
+    background: var(--accent);
+    color: var(--ink);
+    font-family: 'Manrope', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    padding: 13px 28px;
+    border-radius: var(--radius);
+    border: none;
+    cursor: pointer;
+    transition: opacity .2s;
+    text-decoration: none;
+  }
+  .start-btn:hover { opacity: .88; }
+
+  /* FORM */
+  .form-wrap {
+    max-width: var(--max);
+    margin: 0 auto;
+    padding: 0 24px;
+    display: none;
+  }
+  .form-wrap.active { display: block; }
+
+  .section-block {
+    padding-top: 48px;
+  }
+  .section-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 28px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--line);
+  }
+
+  .question-block {
+    margin-bottom: 36px;
+  }
+  .question-label {
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.45;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+  .question-sub {
+    font-size: 13px;
+    color: var(--ink-soft);
+    margin-bottom: 14px;
+    line-height: 1.5;
+  }
+
+  /* PILL OPTIONS */
+  .pill-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 16px;
+    background: var(--white);
+    border: 1.5px solid var(--line);
+    border-radius: 40px;
+    font-size: 13.5px;
+    font-family: 'Manrope', sans-serif;
+    color: var(--ink);
+    cursor: pointer;
+    transition: background .15s, border-color .15s, color .15s;
+    user-select: none;
+    line-height: 1.3;
+  }
+  .pill:hover { background: var(--pill-hover); border-color: #bbb; }
+  .pill.selected {
+    background: var(--selected-bg);
+    border-color: var(--selected-bg);
+    color: var(--selected-txt);
+  }
+
+  /* TEXT INPUT */
+  .text-input {
+    width: 100%;
+    padding: 12px 16px;
+    font-family: 'Manrope', sans-serif;
+    font-size: 14px;
+    color: var(--ink);
+    background: var(--white);
+    border: 1.5px solid var(--line);
+    border-radius: var(--radius);
+    resize: vertical;
+    min-height: 80px;
+    outline: none;
+    transition: border-color .15s;
+  }
+  .text-input:focus { border-color: var(--accent); }
+
+  /* UPLOAD */
+  .upload-zone {
+    border: 2px dashed var(--line);
+    border-radius: var(--radius);
+    padding: 28px 20px;
+    text-align: center;
+    cursor: pointer;
+    background: var(--white);
+    transition: border-color .2s;
+  }
+  .upload-zone:hover, .upload-zone.drag { border-color: var(--accent); }
+  .upload-zone input { display: none; }
+  .upload-icon { font-size: 28px; margin-bottom: 8px; }
+  .upload-zone p { font-size: 13px; color: var(--ink-soft); line-height: 1.5; }
+  .upload-zone strong { color: var(--ink); }
+  .upload-list { margin-top: 10px; font-size: 12px; color: var(--accent); }
+
+  /* DIVIDER */
+  .divider {
+    height: 1px;
+    background: var(--line);
+    margin: 8px 0 40px;
+  }
+
+  /* SUBMIT */
+  .submit-section {
+    padding-top: 40px;
+    padding-bottom: 40px;
+    border-top: 1px solid var(--line);
+    margin-top: 16px;
+  }
+  .submit-section h3 {
+    font-family: 'Manrope', sans-serif;
+    font-size: 22px;
+    margin-bottom: 8px;
+  }
+  .submit-section p {
+    font-size: 13px;
+    color: var(--ink-soft);
+    margin-bottom: 24px;
+    line-height: 1.6;
+  }
+  .submit-row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .submit-btn {
+    background: var(--accent);
+    color: var(--ink);
+    font-family: 'Manrope', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    padding: 13px 32px;
+    border-radius: var(--radius);
+    border: none;
+    cursor: pointer;
+    transition: opacity .2s;
+  }
+  .submit-btn:hover { opacity: .88; }
+  .submit-note { font-size: 12px; color: var(--ink-soft); }
+
+  /* THANK YOU */
+  .thankyou {
+    display: none;
+    max-width: var(--max);
+    margin: 64px auto 0;
+    padding: 0 24px;
+    text-align: center;
+  }
+  .thankyou.active { display: block; }
+  .thankyou-icon { font-size: 48px; margin-bottom: 16px; }
+  .thankyou h2 {
+    font-family: 'Manrope', sans-serif;
+    font-size: 30px;
+    margin-bottom: 12px;
+  }
+  .thankyou p { font-size: 15px; color: var(--ink-soft); line-height: 1.65; max-width: 420px; margin: 0 auto; }
+
+  @media (max-width: 480px) {
+    .pill { font-size: 13px; padding: 7px 13px; }
+    .submit-row { flex-direction: column; align-items: flex-start; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <img src="data:image/png;base64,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" alt="VDH logo" class="site-logo">
+  <div class="header-text">
+    <div class="header-name">Fred van der Horst</div>
+    <div class="header-sub">Interieurontwerp &amp; Werkplekstrategie</div>
+  </div>
+</header>
+
+<div class="progress-wrap">
+  <div class="progress-inner">
+    <div class="progress-bar-track"><div class="progress-bar-fill" id="progressFill"></div></div>
+    <span class="progress-label" id="progressLabel">0 van 13</span>
+  </div>
+</div>
+
+<!-- INTRO -->
+<div class="intro" id="introBlock">
+  <div class="intro-eyebrow">Quickscan kantoorinrichting</div>
+  <h2>Vijf minuten die ons gesprek<em> veel beter</em> maken.</h2>
+  <p>Geen lange vragenlijst. Gewoon een paar keuzes die mij helpen om straks op locatie direct de juiste dingen met je te bespreken — en jou helpen om alvast helder te hebben wat je eigenlijk wilt.</p>
+  <div class="intro-meta">
+    <span class="meta-pill">
+      <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="7" stroke="#5c5c5c" stroke-width="1.5"/><path d="M8 5v3.5l2 2" stroke="#5c5c5c" stroke-width="1.5" stroke-linecap="round"/></svg>
+      ca. 4–5 minuten
+    </span>
+    <span class="meta-pill">
+      <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M3 4h10M3 12h6" stroke="#5c5c5c" stroke-width="1.5" stroke-linecap="round"/></svg>
+      13 vragen, meeste met keuzes
+    </span>
+    <span class="meta-pill">
+      <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M8 2a6 6 0 100 12A6 6 0 008 2z" stroke="#5c5c5c" stroke-width="1.5"/><path d="M8 6v2.5h2" stroke="#5c5c5c" stroke-width="1.5" stroke-linecap="round"/></svg>
+      geen verkeerde antwoorden
+    </span>
+  </div>
+  <button class="start-btn" onclick="startScan()">Start de quickscan →</button>
+</div>
+
+<!-- FORM -->
+<div class="form-wrap" id="formBlock">
+<form id="quickscanForm" action="https://formspree.io/f/meajzrlz" method="POST">
+
+  <!-- BLOK 1: AANLEIDING & FASE -->
+  <div class="section-block">
+    <div class="section-label">Aanleiding & situatie</div>
+
+    <div class="question-block">
+      <div class="question-label">1. Wat brengt jullie op dit moment in beweging?</div>
+      <div class="question-sub">Kies wat het beste past — ook meerdere antwoorden zijn mogelijk.</div>
+      <div class="pill-grid" data-name="q1" data-multi="true">
+        <div class="pill" data-value="verhuizing">We gaan verhuizen</div>
+        <div class="pill" data-value="renovatie">We willen het huidige kantoor vernieuwen</div>
+        <div class="pill" data-value="groei">We groeien en de huidige indeling werkt niet meer</div>
+        <div class="pill" data-value="uitstraling">De uitstraling past niet meer bij wie we zijn</div>
+        <div class="pill" data-value="problemen">Er zijn praktische knelpunten (indeling, akoestiek, routing, licht)</div>
+        <div class="pill" data-value="anders_aanleiding">Iets anders</div>
+      </div>
+    </div>
+
+    <div class="question-block">
+      <div class="question-label">2. Waar staan jullie nu in het proces?</div>
+      <div class="pill-grid" data-name="q2" data-multi="false">
+        <div class="pill" data-value="orientatie">We oriënteren ons nog</div>
+        <div class="pill" data-value="pand_oog">We hebben een pand op het oog, maar nog niets getekend</div>
+        <div class="pill" data-value="pand_vast">We hebben een nieuw pand gehuurd of gekocht</div>
+        <div class="pill" data-value="huidig_pand">We blijven in het huidige pand en willen dit opnieuw inrichten</div>
+        <div class="pill" data-value="volgende_stap">De plannen zijn al deels uitgewerkt en we zoeken hulp bij de volgende stap</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BLOK 2: OMVANG & GEBRUIK -->
+  <div class="section-block">
+    <div class="section-label">Omvang & gebruik</div>
+
+    <div class="question-block">
+      <div class="question-label">3. Hoeveel vierkante meter gaat het ongeveer?</div>
+      <div class="pill-grid" data-name="q3" data-multi="false">
+        <div class="pill" data-value="lt100">Minder dan 100 m²</div>
+        <div class="pill" data-value="100-250">100 tot 250 m²</div>
+        <div class="pill" data-value="250-500">250 tot 500 m²</div>
+        <div class="pill" data-value="gt500">Meer dan 500 m²</div>
+        <div class="pill" data-value="onbekend_m2">Weet ik nog niet</div>
+      </div>
+    </div>
+
+    <div class="question-block">
+      <div class="question-label">4. Hoeveel mensen maken gemiddeld gebruik van de werkomgeving?</div>
+      <div class="pill-grid" data-name="q4" data-multi="false">
+        <div class="pill" data-value="1-5">1 tot 5</div>
+        <div class="pill" data-value="6-15">6 tot 15</div>
+        <div class="pill" data-value="16-30">16 tot 30</div>
+        <div class="pill" data-value="31-50">31 tot 50</div>
+        <div class="pill" data-value="gt50">Meer dan 50</div>
+        <div class="pill" data-value="hybride">Wisselend door hybride werken</div>
+      </div>
+    </div>
+
+    <div class="question-block">
+      <div class="question-label">5. Hoe wordt er binnen jullie organisatie voornamelijk gewerkt?</div>
+      <div class="question-sub">Kies maximaal 2 die het meest van toepassing zijn.</div>
+      <div class="pill-grid" data-name="q5" data-multi="true" data-max="2">
+        <div class="pill" data-value="geconcentreerd">Individueel en geconcentreerd werken</div>
+        <div class="pill" data-value="bellen">Veel bellen en online overleggen</div>
+        <div class="pill" data-value="samenwerken">Veel samenwerken en overleggen in teams</div>
+        <div class="pill" data-value="klanten">Veel klant- of bezoekersontvangst</div>
+        <div class="pill" data-value="mix">Regelmatig wisselen tussen verschillende werkvormen</div>
+        <div class="pill" data-value="anders_werkvorm">Anders</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BLOK 3: KNELPUNTEN & PRIORITEITEN -->
+  <div class="section-block">
+    <div class="section-label">Knelpunten & prioriteiten</div>
+
+    <div class="question-block">
+      <div class="question-label">6. Wat werkt nu het minst goed?</div>
+      <div class="pill-grid" data-name="q6" data-multi="true">
+        <div class="pill" data-value="geluid">Te veel geluid of onrust</div>
+        <div class="pill" data-value="werkplekken">Onvoldoende of niet-passende werkplekken</div>
+        <div class="pill" data-value="overlegplekken">Te weinig overleg-, bel- of focusruimtes</div>
+        <div class="pill" data-value="privacy">Te weinig privacy</div>
+        <div class="pill" data-value="routing">De routing of indeling werkt niet goed</div>
+        <div class="pill" data-value="uitstraling_slecht">De uitstraling past niet bij het bedrijf</div>
+        <div class="pill" data-value="sfeer">De ruimte voelt ongezellig of kil</div>
+        <div class="pill" data-value="flexibiliteit">De ruimte is onvoldoende flexibel</div>
+        <div class="pill" data-value="geen_probleem">Geen duidelijk probleem, maar het kan beter</div>
+      </div>
+    </div>
+
+    <div class="question-block">
+      <div class="question-label">7. Welke ruimtes moeten onderdeel zijn van het ontwerp?</div>
+      <div class="question-sub">Selecteer alles wat relevant is.</div>
+      <div class="pill-grid" data-name="q7" data-multi="true">
+        <div class="pill" data-value="werkplekken">Werkruimte / werkplekken</div>
+        <div class="pill" data-value="vergader">Vergaderruimte(s)</div>
+        <div class="pill" data-value="focus">Bel- of focusruimtes</div>
+        <div class="pill" data-value="lunch">Lunchruimte / pantry</div>
+        <div class="pill" data-value="entree">Ontvangst / entree</div>
+        <div class="pill" data-value="informeel">Informele overlegplekken</div>
+        <div class="pill" data-value="directie">Kantoor- / directiekamer(s)</div>
+        <div class="pill" data-value="teamruimte">Project- of teamruimte</div>
+        <div class="pill" data-value="opslag">Opslag / archief</div>
+        <div class="pill" data-value="anders_ruimte">Anders</div>
+      </div>
+    </div>
+
+    <div class="question-block">
+      <div class="question-label">8. Wat moet er na afloop echt verbeterd zijn?</div>
+      <div class="question-sub">Kies er maximaal 2.</div>
+      <div class="pill-grid" data-name="q8" data-multi="true" data-max="2">
+        <div class="pill" data-value="rust">Meer rust en concentratie</div>
+        <div class="pill" data-value="samenwerking">Betere samenwerking</div>
+        <div class="pill" data-value="sfeer_verblijf">Meer sfeer en verblijfscomfort</div>
+        <div class="pill" data-value="efficientie">Efficiënter ruimtegebruik</div>
+        <div class="pill" data-value="uitstraling_pro">Professionelere uitstraling</div>
+        <div class="pill" data-value="identiteit">Een interieur dat beter past bij de identiteit van het bedrijf</div>
+        <div class="pill" data-value="trots">Meer trots en betrokkenheid bij medewerkers</div>
+        <div class="pill" data-value="anders_resultaat">Anders</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BLOK 4: UITSTRALING & SCOPE -->
+  <div class="section-block">
+    <div class="section-label">Uitstraling & scope</div>
+
+    <div class="question-block">
+      <div class="question-label">9. Wat moet de inrichting uitstralen?</div>
+      <div class="question-sub">Kies er maximaal 2.</div>
+      <div class="pill-grid" data-name="q9" data-multi="true" data-max="2">
+        <div class="pill" data-value="professioneel">Professioneel en betrouwbaar</div>
+        <div class="pill" data-value="warm">Warm en toegankelijk</div>
+        <div class="pill" data-value="creatief">Creatief en onderscheidend</div>
+        <div class="pill" data-value="rustig">Rustig en overzichtelijk</div>
+        <div class="pill" data-value="energiek">Energiek en modern</div>
+        <div class="pill" data-value="luxe">Stijlvol en hoogwaardig</div>
+        <div class="pill" data-value="praktisch">Praktisch en no-nonsense</div>
+        <div class="pill" data-value="duurzaam">Duurzaam en natuurlijk</div>
+        <div class="pill" data-value="anders_uitstraling">Anders</div>
+      </div>
+    </div>
+
+    <div class="question-block">
+      <div class="question-label">10. Hoe moet de huisstijl terugkomen in het interieur?</div>
+      <div class="pill-grid" data-name="q10" data-multi="false">
+        <div class="pill" data-value="huisstijl_volledig">Er is een huisstijlhandboek waarmee rekening gehouden moet worden</div>
+        <div class="pill" data-value="huisstijl_basic">Vooral logo en huisstijlkleuren zijn belangrijk</div>
+        <div class="pill" data-value="sfeer_merk">We willen vooral de sfeer en identiteit van het merk vertalen</div>
+        <div class="pill" data-value="geen_huisstijl">Er is geen vaste huisstijl, maar we willen wel een herkenbare uitstraling</div>
+        <div class="pill" data-value="nog_bepalen">Dit is nog niet bepaald</div>
+      </div>
+    </div>
+
+    <div class="question-block">
+      <div class="question-label">11. Hoe kijken jullie op dit moment naar de investering in het interieur?</div>
+      <div class="pill-grid" data-name="q11" data-multi="false">
+        <div class="pill" data-value="budget_bepaald">We hebben hiervoor al een budget bepaald</div>
+        <div class="pill" data-value="budget_indicatie">We hebben een globale indicatie in gedachten</div>
+        <div class="pill" data-value="budget_inzicht">We willen eerst inzicht in wat realistisch is</div>
+        <div class="pill" data-value="budget_intern">Dit moet intern nog worden besproken</div>
+      </div>
+    </div>
+
+    <div class="question-block">
+      <div class="question-label">12. Wanneer moet het project klaar zijn?</div>
+      <div class="pill-grid" data-name="q12" data-multi="false">
+        <div class="pill" data-value="1mnd">Binnen 1 maand</div>
+        <div class="pill" data-value="1-3mnd">Binnen 1 tot 3 maanden</div>
+        <div class="pill" data-value="3-6mnd">Binnen 3 tot 6 maanden</div>
+        <div class="pill" data-value="gt6mnd">Over meer dan 6 maanden</div>
+        <div class="pill" data-value="geen_planning">Er is nog geen vaste planning</div>
+      </div>
+    </div>
+
+    <div class="question-block">
+      <div class="question-label">13. Waar hebben jullie op dit moment het meeste behoefte aan?</div>
+      <div class="pill-grid" data-name="q13" data-multi="false">
+        <div class="pill" data-value="indeling">Hulp bij de indeling en ruimteverdeling</div>
+        <div class="pill" data-value="alleen_ontwerp">Een compleet interieurontwerp</div>
+        <div class="pill" data-value="advies">Advies over materialen, kleuren en meubilair</div>
+        <div class="pill" data-value="totaalplan">Een totaalplan inclusief begroting</div>
+        <div class="pill" data-value="begeleiding">Begeleiding van ontwerp tot en met uitvoering</div>
+        <div class="pill" data-value="onduidelijk">We weten nog niet precies wat we nodig hebben</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- UPLOADS & OPEN VELD -->
+  <div class="section-block">
+    <div class="section-label">Optioneel — maar erg handig</div>
+
+    <div class="question-block">
+      <div class="question-label">Plattegrond of foto's</div>
+      <div class="question-sub">Upload een plattegrond, foto's van de ruimte of inspiratiebeelden. Niet verplicht — maar het helpt mij om het gesprek meteen scherper in te steken.</div>
+      <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()" ondragover="handleDragOver(event)" ondrop="handleDrop(event)" ondragleave="handleDragLeave(event)">
+        <input type="file" id="fileInput" multiple accept="image/*,.pdf" onchange="handleFiles(this.files)">
+        <div class="upload-icon">📎</div>
+        <p><strong>Klik om bestanden toe te voegen</strong><br>of sleep ze hierheen — jpg, png of pdf</p>
+        <div class="upload-list" id="uploadList"></div>
+      </div>
+    </div>
+
+    <div class="question-block">
+      <div class="question-label">Iets wat je kwijt wilt vóór ons gesprek?</div>
+      <div class="question-sub">Context, twijfels, randvoorwaarden — alles wat helpt om goed voorbereid langs te komen.</div>
+      <textarea class="text-input" name="opmerking" placeholder="Optioneel. Bijv: we moeten per se vóór augustus klaar zijn, of: we willen graag dat de directiekamer het meeste budget krijgt…" rows="4"></textarea>
+    </div>
+  </div>
+
+  <!-- SUBMIT -->
+  <div class="submit-section">
+    <h3>Klaar — verstuur je antwoorden.</h3>
+    <p>Ik neem ze door vóór ons gesprek, zodat we direct de diepte in kunnen. Je hoort van mij ter bevestiging.</p>
+    <div class="submit-row">
+      <button type="button" class="submit-btn" onclick="submitForm()">Versturen →</button>
+      <span class="submit-note">Je gegevens worden alleen gebruikt voor de voorbereiding van ons gesprek.</span>
+    </div>
+  </div>
+
+</form>
+</div>
+
+<!-- THANK YOU -->
+<div class="thankyou" id="thankyouBlock">
+  <div class="thankyou-icon">✓</div>
+  <h2>Goed ontvangen.</h2>
+  <p>Ik lees je antwoorden door vóór we afspreken. Zo kunnen we op locatie meteen het gesprek voeren dat er toe doet.</p>
+</div>
+
+<script>
+  const TOTAL_Q = 13;
+
+  function startScan() {
+    document.getElementById('introBlock').style.display = 'none';
+    document.getElementById('formBlock').classList.add('active');
+    updateProgress();
+  }
+
+  // PILL LOGIC
+  document.querySelectorAll('.pill-grid').forEach(grid => {
+    const isMulti = grid.dataset.multi === 'true';
+    const max = grid.dataset.max ? parseInt(grid.dataset.max) : Infinity;
+
+    grid.querySelectorAll('.pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        if (!isMulti) {
+          grid.querySelectorAll('.pill').forEach(p => p.classList.remove('selected'));
+          pill.classList.add('selected');
+        } else {
+          const selected = grid.querySelectorAll('.pill.selected');
+          if (pill.classList.contains('selected')) {
+            pill.classList.remove('selected');
+          } else if (selected.length < max) {
+            pill.classList.add('selected');
+          }
+        }
+        updateProgress();
+      });
+    });
+  });
+
+  function countAnswered() {
+    let count = 0;
+    for (let i = 1; i <= TOTAL_Q; i++) {
+      const grid = document.querySelector(`[data-name="q${i}"]`);
+      if (grid && grid.querySelectorAll('.pill.selected').length > 0) count++;
+    }
+    return count;
+  }
+
+  function updateProgress() {
+    const answered = countAnswered();
+    const pct = Math.round((answered / TOTAL_Q) * 100);
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('progressLabel').textContent = answered + ' van ' + TOTAL_Q;
+  }
+
+  // FILE UPLOAD
+  function handleFiles(files) {
+    const list = document.getElementById('uploadList');
+    const names = Array.from(files).map(f => f.name).join(', ');
+    list.textContent = '✓ ' + names;
+  }
+  function handleDragOver(e) {
+    e.preventDefault();
+    document.getElementById('uploadZone').classList.add('drag');
+  }
+  function handleDragLeave(e) {
+    document.getElementById('uploadZone').classList.remove('drag');
+  }
+  function handleDrop(e) {
+    e.preventDefault();
+    document.getElementById('uploadZone').classList.remove('drag');
+    handleFiles(e.dataTransfer.files);
+  }
+
+  // Vraag labels voor leesbare e-mail
+  const QUESTION_LABELS = {
+    q1:  '1. Wat brengt jullie op dit moment in beweging?',
+    q2:  '2. Waar staan jullie nu in het proces?',
+    q3:  '3. Hoeveel vierkante meter gaat het ongeveer?',
+    q4:  '4. Hoeveel mensen maken gemiddeld gebruik van de werkomgeving?',
+    q5:  '5. Hoe wordt er binnen jullie organisatie voornamelijk gewerkt?',
+    q6:  '6. Wat werkt nu het minst goed?',
+    q7:  '7. Welke ruimtes moeten onderdeel zijn van het ontwerp?',
+    q8:  '8. Wat moet er na afloop echt verbeterd zijn?',
+    q9:  '9. Wat moet de inrichting uitstralen?',
+    q10: '10. Hoe moet de huisstijl terugkomen in het interieur?',
+    q11: '11. Hoe kijken jullie naar de investering in het interieur?',
+    q12: '12. Wanneer moet het project klaar zijn?',
+    q13: '13. Waar hebben jullie op dit moment het meeste behoefte aan?',
+    opmerking: 'Toelichting / opmerkingen'
+  };
+
+  // SUBMIT
+  async function submitForm() {
+    const form = document.getElementById('quickscanForm');
+
+    // Remove previously added hidden inputs
+    form.querySelectorAll('input[data-generated]').forEach(el => el.remove());
+
+    // Collect pill selections: use pill text as value, question label as name
+    document.querySelectorAll('.pill-grid').forEach(grid => {
+      const key = grid.dataset.name;
+      const label = QUESTION_LABELS[key] || key;
+      const selected = Array.from(grid.querySelectorAll('.pill.selected')).map(p => p.textContent.trim());
+      if (selected.length > 0) {
+        const input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = label;
+        input.value = selected.join(', ');
+        input.dataset.generated = '1';
+        form.appendChild(input);
+      }
+    });
+
+    // Rename textarea field
+    const textarea = form.querySelector('textarea[name="opmerking"]');
+    if (textarea && textarea.value.trim()) {
+      const input = document.createElement('input');
+      input.type = 'hidden';
+      input.name = QUESTION_LABELS['opmerking'];
+      input.value = textarea.value.trim();
+      input.dataset.generated = '1';
+      form.appendChild(input);
+      textarea.name = '_opmerking_skip';
+    }
+
+    const data = new FormData(form);
+    // Remove internal q1-q13 fields from FormData (pills are now named by label)
+    for (const key of [...data.keys()]) {
+      if (/^q\d+$/.test(key) || key === '_opmerking_skip') data.delete(key);
+    }
+
+    try {
+      const response = await fetch('https://formspree.io/f/meajzrlz', {
+        method: 'POST',
+        body: data,
+        headers: { 'Accept': 'application/json' }
+      });
+
+      if (response.ok) {
+        document.getElementById('formBlock').classList.remove('active');
+        document.getElementById('thankyouBlock').classList.add('active');
+        document.getElementById('progressFill').style.width = '100%';
+        document.getElementById('progressLabel').textContent = 'Verzonden';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        alert('Er ging iets mis. Probeer het opnieuw of neem contact op.');
+      }
+    } catch (err) {
+      alert('Er ging iets mis. Controleer je internetverbinding en probeer opnieuw.');
+    }
+  }
+</script>
+</body>
+</html>
